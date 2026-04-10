@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useEffect, useState } from 'react';
 import { AuthError, Session, User } from '@supabase/supabase-js';
 
 import { getOrCreateLocalGuestId } from '../lib/localGuest';
+import { trackEvent } from '../lib/analytics';
 import {
   getOrCreateProfile,
   getUserProfile,
@@ -248,6 +249,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     bootstrapAuth();
+    void trackEvent('app_open');
 
     const {
       data: { subscription },

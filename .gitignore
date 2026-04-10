@@ -41,3 +41,6 @@ yarn-error.*
 /android
 .env
 .env
+
+#secret-images
+/assets/image.png

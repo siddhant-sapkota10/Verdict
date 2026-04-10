@@ -1,0 +1,452 @@
+[
+  {
+    "id": "debate_001",
+    "category": "football",
+    "motion": "Lionel Messi had the highest peak in football history.",
+    "difficulty": "medium",
+    "tags": ["goat", "legacy", "peak"],
+    "constraints": ["Use at least one football-specific example", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_002",
+    "category": "football",
+    "motion": "Cristiano Ronaldo's longevity is more impressive than Messi's peak.",
+    "difficulty": "medium",
+    "tags": ["goat", "legacy", "longevity"],
+    "constraints": ["Mention elite-level consistency", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_003",
+    "category": "football",
+    "motion": "Rayan Cherki has a higher ceiling than Florian Wirtz.",
+    "difficulty": "medium",
+    "tags": ["player-comparison", "young-talents", "hot-take"],
+    "constraints": ["Use at least one football-specific example", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_004",
+    "category": "football",
+    "motion": "Lamine Yamal should already be considered world class.",
+    "difficulty": "easy",
+    "tags": ["young-talents", "player-comparison", "hot-take"],
+    "constraints": ["Name one elite trait", "Keep response under 70 words"],
+    "active": true
+  },
+  {
+    "id": "debate_005",
+    "category": "football",
+    "motion": "Erling Haaland is a more valuable striker than Kylian Mbappe in a title race.",
+    "difficulty": "medium",
+    "tags": ["player-comparison", "strikers", "scenario"],
+    "constraints": ["Compare tactical fit", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_006",
+    "category": "football",
+    "motion": "Jude Bellingham impacts matches more than Pedri when both are fit.",
+    "difficulty": "medium",
+    "tags": ["player-comparison", "midfield", "young-talents"],
+    "constraints": ["Mention role responsibility", "Use one concrete example"],
+    "active": true
+  },
+  {
+    "id": "debate_007",
+    "category": "football",
+    "motion": "Prime Neymar was more unstoppable than prime Ronaldinho.",
+    "difficulty": "hard",
+    "tags": ["player-comparison", "legacy", "brazil"],
+    "constraints": ["Compare end product and flair", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_008",
+    "category": "football",
+    "motion": "Thierry Henry was a more complete attacker than Luis Suarez.",
+    "difficulty": "hard",
+    "tags": ["player-comparison", "legacy", "strikers"],
+    "constraints": ["Compare all-around game", "Use at least one example"],
+    "active": true
+  },
+  {
+    "id": "debate_009",
+    "category": "football",
+    "motion": "Didier Drogba was more reliable in the biggest moments than Sergio Aguero.",
+    "difficulty": "medium",
+    "tags": ["player-comparison", "legacy", "big-games"],
+    "constraints": ["Mention pressure moments", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_010",
+    "category": "football",
+    "motion": "Mohamed Salah is the best Premier League winger ever.",
+    "difficulty": "medium",
+    "tags": ["legacy", "premier-league", "player-comparison"],
+    "constraints": ["Address longevity or peak", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_011",
+    "category": "football",
+    "motion": "Bukayo Saka is Arsenal's most important player right now.",
+    "difficulty": "easy",
+    "tags": ["club-debate", "premier-league", "player-value"],
+    "constraints": ["Explain team dependency", "Keep response under 70 words"],
+    "active": true
+  },
+  {
+    "id": "debate_012",
+    "category": "football",
+    "motion": "Vinicius Jr. is more decisive than Mbappe in the biggest matches.",
+    "difficulty": "medium",
+    "tags": ["player-comparison", "big-games", "real-madrid"],
+    "constraints": ["Mention elite competition", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_013",
+    "category": "football",
+    "motion": "Rodri deserves more credit for Manchester City's dominance than Kevin De Bruyne.",
+    "difficulty": "hard",
+    "tags": ["club-debate", "tactical", "midfield"],
+    "constraints": ["Discuss system value", "Use one football-specific example"],
+    "active": true
+  },
+  {
+    "id": "debate_014",
+    "category": "football",
+    "motion": "Kevin De Bruyne is the greatest Premier League midfielder ever.",
+    "difficulty": "medium",
+    "tags": ["legacy", "premier-league", "midfield"],
+    "constraints": ["Address creation and impact", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_015",
+    "category": "football",
+    "motion": "The 2010 Spain side is the greatest international team ever.",
+    "difficulty": "hard",
+    "tags": ["legacy", "international", "tactical"],
+    "constraints": ["Mention team identity", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_016",
+    "category": "football",
+    "motion": "Argentina's 2022 World Cup run elevated Messi's legacy more than any Champions League title could.",
+    "difficulty": "hard",
+    "tags": ["goat", "international", "legacy"],
+    "constraints": ["Compare club and international stakes", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_017",
+    "category": "football",
+    "motion": "France underachieved with the talent they had between 2018 and 2024.",
+    "difficulty": "medium",
+    "tags": ["international", "legacy", "hot-take"],
+    "constraints": ["Use one tournament example", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_018",
+    "category": "football",
+    "motion": "England should build the national team around Jude Bellingham instead of Harry Kane.",
+    "difficulty": "medium",
+    "tags": ["international", "scenario", "team-building"],
+    "constraints": ["Explain leadership or tactical fit", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_019",
+    "category": "football",
+    "motion": "Pep Guardiola would still dominate without elite spending.",
+    "difficulty": "hard",
+    "tags": ["manager", "legacy", "hot-take"],
+    "constraints": ["Separate coaching from resources", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_020",
+    "category": "football",
+    "motion": "Jurgen Klopp's Liverpool peak was more impressive than Guardiola's best Manchester City side.",
+    "difficulty": "hard",
+    "tags": ["manager", "club-debate", "legacy"],
+    "constraints": ["Compare context and ceiling", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_021",
+    "category": "football",
+    "motion": "Carlo Ancelotti is more adaptable than every other elite manager of his era.",
+    "difficulty": "medium",
+    "tags": ["manager", "tactical", "legacy"],
+    "constraints": ["Mention tactical flexibility", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_022",
+    "category": "football",
+    "motion": "Mikel Arteta is closer to winning the Champions League than the Premier League.",
+    "difficulty": "medium",
+    "tags": ["manager", "scenario", "arsenal"],
+    "constraints": ["Discuss competition path", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_023",
+    "category": "football",
+    "motion": "Xabi Alonso is already a top-five manager in world football.",
+    "difficulty": "easy",
+    "tags": ["manager", "young-coaches", "hot-take"],
+    "constraints": ["Use one achievement example", "Keep response under 70 words"],
+    "active": true
+  },
+  {
+    "id": "debate_024",
+    "category": "football",
+    "motion": "Manchester City should be remembered more for their football than their charges.",
+    "difficulty": "hard",
+    "tags": ["club-debate", "legacy", "hot-take"],
+    "constraints": ["Address sporting impact", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_025",
+    "category": "football",
+    "motion": "Arsenal's Invincibles are overrated compared with modern title-winning sides.",
+    "difficulty": "medium",
+    "tags": ["legacy", "club-debate", "premier-league"],
+    "constraints": ["Compare across eras carefully", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_026",
+    "category": "football",
+    "motion": "Real Madrid's aura matters as much as their talent in the Champions League.",
+    "difficulty": "medium",
+    "tags": ["club-debate", "legacy", "champions-league"],
+    "constraints": ["Mention knockout mentality", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_027",
+    "category": "football",
+    "motion": "Barcelona's identity matters more than short-term winning.",
+    "difficulty": "easy",
+    "tags": ["club-debate", "tactical", "legacy"],
+    "constraints": ["Address style versus results", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_028",
+    "category": "football",
+    "motion": "Newcastle should prioritize a trophy over a top-four finish this season.",
+    "difficulty": "easy",
+    "tags": ["scenario", "club-debate", "strategy"],
+    "constraints": ["Make a clear club-building argument", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_029",
+    "category": "football",
+    "motion": "The Premier League is stronger because of depth, not because of elite quality.",
+    "difficulty": "medium",
+    "tags": ["league-debate", "tactical", "hot-take"],
+    "constraints": ["Compare at least one rival league", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_030",
+    "category": "football",
+    "motion": "La Liga develops more intelligent footballers than the Premier League.",
+    "difficulty": "medium",
+    "tags": ["league-debate", "tactical", "development"],
+    "constraints": ["Discuss style and education", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_031",
+    "category": "football",
+    "motion": "Serie A is still the best league for defensive development.",
+    "difficulty": "easy",
+    "tags": ["league-debate", "tactical", "development"],
+    "constraints": ["Use one tactical reason", "Keep response under 70 words"],
+    "active": true
+  },
+  {
+    "id": "debate_032",
+    "category": "football",
+    "motion": "The Bundesliga is the best environment for elite young attackers.",
+    "difficulty": "easy",
+    "tags": ["league-debate", "young-talents", "development"],
+    "constraints": ["Mention one player pathway", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_033",
+    "category": "football",
+    "motion": "A back three is the best system for modern tournament football.",
+    "difficulty": "hard",
+    "tags": ["tactical", "systems", "hot-take"],
+    "constraints": ["Discuss strengths and tradeoffs", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_034",
+    "category": "football",
+    "motion": "Pressing intensity matters more than possession control in modern football.",
+    "difficulty": "medium",
+    "tags": ["tactical", "systems", "hot-take"],
+    "constraints": ["Use one team example", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_035",
+    "category": "football",
+    "motion": "The false nine is overrated in the current era.",
+    "difficulty": "medium",
+    "tags": ["tactical", "systems", "hot-take"],
+    "constraints": ["Mention role evolution", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_036",
+    "category": "football",
+    "motion": "Set pieces are now too important in elite football.",
+    "difficulty": "easy",
+    "tags": ["tactical", "hot-take", "modern-football"],
+    "constraints": ["Give one practical reason", "Keep response under 70 words"],
+    "active": true
+  },
+  {
+    "id": "debate_037",
+    "category": "football",
+    "motion": "A world-class defensive midfielder is harder to replace than a world-class striker.",
+    "difficulty": "hard",
+    "tags": ["player-value", "tactical", "hot-take"],
+    "constraints": ["Compare tactical consequences", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_038",
+    "category": "football",
+    "motion": "VAR has improved football more than it has damaged it.",
+    "difficulty": "easy",
+    "tags": ["rules", "technology", "hot-take"],
+    "constraints": ["Use one concrete example", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_039",
+    "category": "football",
+    "motion": "Semi-automated offside should replace all subjective offside decisions immediately.",
+    "difficulty": "easy",
+    "tags": ["rules", "technology", "scenario"],
+    "constraints": ["Address fairness and flow", "Keep response under 70 words"],
+    "active": true
+  },
+  {
+    "id": "debate_040",
+    "category": "football",
+    "motion": "Financial Fair Play protects the biggest clubs more than the game itself.",
+    "difficulty": "medium",
+    "tags": ["finance", "governance", "hot-take"],
+    "constraints": ["Mention competitive balance", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_041",
+    "category": "football",
+    "motion": "The Ballon d'Or is still the best shorthand for individual greatness.",
+    "difficulty": "medium",
+    "tags": ["awards", "legacy", "hot-take"],
+    "constraints": ["Address flaws and value", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_042",
+    "category": "football",
+    "motion": "The away goals rule should never have been removed.",
+    "difficulty": "easy",
+    "tags": ["rules", "competitions", "hot-take"],
+    "constraints": ["Mention knockout drama", "Keep response under 70 words"],
+    "active": true
+  },
+  {
+    "id": "debate_043",
+    "category": "football",
+    "motion": "The new Champions League format improves the competition.",
+    "difficulty": "medium",
+    "tags": ["champions-league", "format", "hot-take"],
+    "constraints": ["Mention viewer or sporting value", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_044",
+    "category": "football",
+    "motion": "Clubs should care more about squad age profile than short-term star power.",
+    "difficulty": "easy",
+    "tags": ["team-building", "scenario", "strategy"],
+    "constraints": ["Use one roster-building example", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_045",
+    "category": "football",
+    "motion": "A world-class goalkeeper can swing a title race more than a world-class playmaker.",
+    "difficulty": "hard",
+    "tags": ["player-value", "hot-take", "scenario"],
+    "constraints": ["Discuss marginal gains", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_046",
+    "category": "football",
+    "motion": "Saudi Pro League moves are still a bad sign for elite players in their prime.",
+    "difficulty": "medium",
+    "tags": ["modern-football", "career-path", "hot-take"],
+    "constraints": ["Address ambition and context", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_047",
+    "category": "football",
+    "motion": "Inter Miami has become bigger than some historic European clubs as a football brand.",
+    "difficulty": "easy",
+    "tags": ["modern-football", "branding", "hot-take"],
+    "constraints": ["Mention global reach", "Keep response under 70 words"],
+    "active": true
+  },
+  {
+    "id": "debate_048",
+    "category": "football",
+    "motion": "A club legend should get more patience as manager than an outsider with the same results.",
+    "difficulty": "medium",
+    "tags": ["manager", "club-debate", "scenario"],
+    "constraints": ["Discuss identity and standards", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_049",
+    "category": "football",
+    "motion": "The best way to judge defenders is still eye test over stats.",
+    "difficulty": "medium",
+    "tags": ["defending", "analytics", "hot-take"],
+    "constraints": ["Address what stats miss", "Keep response concise"],
+    "active": true
+  },
+  {
+    "id": "debate_050",
+    "category": "football",
+    "motion": "The next true GOAT debate will come from midfield, not attack.",
+    "difficulty": "hard",
+    "tags": ["goat", "hot-take", "future"],
+    "constraints": ["Use one football-specific example", "Keep response concise"],
+    "active": true
+  }
+]

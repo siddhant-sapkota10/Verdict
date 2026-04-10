@@ -1,22 +1,21 @@
 import React, { useCallback, useState } from 'react';
 import {
-  ActivityIndicator,
+  Alert,
   RefreshControl,
   SafeAreaView,
   ScrollView,
   StatusBar,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 
 import { useAuth } from '../hooks/useAuth';
-import { getUserDebateHistory } from '../lib/supabase';
-import { DebateRecord } from '../types';
+import { resetOnboarding } from '../lib/onboarding';
 
 const GREEN = '#1DB954';
-const RED = '#E63946';
 const BG = '#0d0d0d';
 const CARD_BG = '#1a1a1a';
 const BORDER = '#2a2a2a';
@@ -27,45 +26,21 @@ function formatGuestLabel(userId: string) {
   return `Guest ${userId.slice(0, 8)}`;
 }
 
-function formatDate(date: string) {
-  return new Date(date).toLocaleDateString();
-}
 
 export default function ProfileScreen() {
   const { user, profile, refreshProfile, currentUserId, sessionMode } = useAuth();
-  const [history, setHistory] = useState<DebateRecord[]>([]);
-  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const loadProfileData = useCallback(async (isRefresh = false) => {
-    if (!currentUserId || sessionMode !== 'supabase') {
-      setHistory([]);
-      setLoading(false);
-      setRefreshing(false);
-      return;
-    }
-
-    if (isRefresh) {
-      setRefreshing(true);
-    } else {
-      setLoading(true);
-    }
-
-    setError(null);
-
+    if (isRefresh) setRefreshing(true);
     try {
       await refreshProfile();
-      const debateHistory = await getUserDebateHistory(currentUserId);
-      setHistory(debateHistory);
-    } catch (loadError) {
-      console.warn('loadProfileData failed:', loadError);
-      setError('Unable to load your profile history right now.');
+    } catch (e) {
+      console.warn('refreshProfile failed:', e);
     } finally {
-      setLoading(false);
       setRefreshing(false);
     }
-  }, [currentUserId, refreshProfile, sessionMode]);
+  }, [refreshProfile]);
 
   useFocusEffect(
     useCallback(() => {
@@ -82,6 +57,14 @@ export default function ProfileScreen() {
       : currentUserId
         ? `Local guest ID: ${currentUserId}`
         : 'Connecting...';
+
+  async function handleResetOnboarding() {
+    await resetOnboarding();
+    Alert.alert(
+      'Onboarding reset',
+      'Restart the app to see onboarding again.',
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -101,6 +84,15 @@ export default function ProfileScreen() {
         <View style={styles.headerCard}>
           <Text style={styles.title}>{displayName}</Text>
           <Text style={styles.subtitle}>{subtitle}</Text>
+          <TouchableOpacity
+            style={styles.resetButton}
+            onPress={() => {
+              void handleResetOnboarding();
+            }}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.resetButtonText}>Reset onboarding</Text>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.statsRow}>
@@ -118,7 +110,7 @@ export default function ProfileScreen() {
             <Text style={styles.statLabel}>Streak</Text>
             <Text style={styles.statValue}>
               {(profile?.current_streak ?? 0) > 0
-                ? `🔥 ${profile?.current_streak ?? 0}`
+                ? `\uD83D\uDD25 ${profile?.current_streak ?? 0}`
                 : '0'}
             </Text>
           </View>
@@ -128,67 +120,12 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Recent debates</Text>
-
-        {sessionMode === 'local_guest' ? (
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyTitle}>Supabase sync unavailable</Text>
-            <Text style={styles.emptyText}>
-              You are using local guest mode, so debate history and cloud profile stats
-              are not being synced to Supabase yet.
-            </Text>
-          </View>
-        ) : loading ? (
-          <View style={styles.loadingCard}>
-            <ActivityIndicator size="small" color={GREEN} style={{ marginBottom: 12 }} />
-            <Text style={styles.loadingText}>Loading your debate history...</Text>
-          </View>
-        ) : error ? (
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyTitle}>History unavailable</Text>
-            <Text style={styles.emptyText}>{error}</Text>
-          </View>
-        ) : history.length === 0 ? (
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyTitle}>No debates saved yet</Text>
-            <Text style={styles.emptyText}>
-              Finish a debate and its verdict will appear here.
-            </Text>
-          </View>
-        ) : (
-          history.map((debate) => {
-            const didWin = debate.winner === 'user';
-
-            return (
-              <View key={debate.id} style={styles.historyCard}>
-                <View style={styles.historyHeader}>
-                  <Text
-                    style={styles.historyTopic}
-                    numberOfLines={2}
-                  >
-                    {debate.topic}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.resultBadge,
-                      { color: didWin ? GREEN : RED },
-                    ]}
-                  >
-                    {didWin ? 'WIN' : 'LOSS'}
-                  </Text>
-                </View>
-
-                <Text style={styles.historyMeta}>
-                  Score {debate.user_total}-{debate.opponent_total}
-                </Text>
-                <Text style={styles.historyReason} numberOfLines={2}>
-                  {debate.winner_reasoning}
-                </Text>
-                <Text style={styles.historyDate}>{formatDate(debate.created_at)}</Text>
-              </View>
-            );
-          })
-        )}
+        <View style={styles.emptyCard}>
+          <Text style={styles.emptyTitle}>Room history coming soon</Text>
+          <Text style={styles.emptyText}>
+            Your completed ProveBall debates will appear here.
+          </Text>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -227,6 +164,22 @@ const styles = StyleSheet.create({
     color: TEXT_MUTED,
     lineHeight: 18,
   },
+  resetButton: {
+    alignSelf: 'flex-start',
+    marginTop: 14,
+    backgroundColor: '#121212',
+    borderWidth: 1,
+    borderColor: BORDER,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  resetButtonText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: GREEN,
+    letterSpacing: 0.2,
+  },
   statsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -253,27 +206,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: TEXT,
   },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: TEXT,
-    marginBottom: 12,
-    letterSpacing: -0.3,
-  },
-  loadingCard: {
-    backgroundColor: CARD_BG,
-    borderWidth: 1,
-    borderColor: BORDER,
-    borderRadius: 14,
-    padding: 24,
-    alignItems: 'center',
-  },
-  loadingText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: TEXT_MUTED,
-    textAlign: 'center',
-  },
   emptyCard: {
     backgroundColor: CARD_BG,
     borderWidth: 1,
@@ -292,49 +224,5 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: TEXT_MUTED,
     lineHeight: 20,
-  },
-  historyCard: {
-    backgroundColor: CARD_BG,
-    borderWidth: 1,
-    borderColor: BORDER,
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 10,
-  },
-  historyHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-    marginBottom: 10,
-  },
-  historyTopic: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: '700',
-    color: TEXT,
-    lineHeight: 21,
-  },
-  resultBadge: {
-    fontSize: 12,
-    fontWeight: '800',
-    letterSpacing: 1.1,
-  },
-  historyMeta: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: TEXT_MUTED,
-    marginBottom: 6,
-  },
-  historyReason: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: TEXT,
-    lineHeight: 19,
-    marginBottom: 10,
-  },
-  historyDate: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: TEXT_MUTED,
   },
 });

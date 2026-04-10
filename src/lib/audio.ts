@@ -1,6 +1,11 @@
 import { Alert } from 'react-native';
 import { Audio } from 'expo-av';
 
+const RECORDING_OPTIONS: Audio.RecordingOptions = {
+  ...Audio.RecordingOptionsPresets.HIGH_QUALITY,
+  isMeteringEnabled: true,
+};
+
 export async function requestMicPermission(): Promise<boolean> {
   const { granted } = await Audio.requestPermissionsAsync();
   return granted;
@@ -20,13 +25,14 @@ export async function startRecording(): Promise<Audio.Recording | null> {
     await Audio.setAudioModeAsync({
       allowsRecordingIOS: true,
       playsInSilentModeIOS: true,
+      staysActiveInBackground: false,
+      shouldDuckAndroid: true,
+      playThroughEarpieceAndroid: false,
     });
 
     const recording = new Audio.Recording();
-    await recording.prepareToRecordAsync({
-      ...Audio.RecordingOptionsPresets.HIGH_QUALITY,
-      isMeteringEnabled: true,
-    });
+    recording.setProgressUpdateInterval(120);
+    await recording.prepareToRecordAsync(RECORDING_OPTIONS);
     await recording.startAsync();
     return recording;
   } catch (err) {
@@ -57,7 +63,10 @@ export async function getAudioLevel(
 ): Promise<number> {
   try {
     const status = await recording.getStatusAsync();
-    return status.metering ?? -60;
+    if (!status.isRecording) {
+      return -60;
+    }
+    return typeof status.metering === 'number' ? status.metering : -60;
   } catch {
     return -60;
   }

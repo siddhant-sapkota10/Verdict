@@ -1,19 +1,23 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
+  Image,
   SafeAreaView,
+  ScrollView,
   StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { FOOTBALL_TOPICS } from '../constants/topics';
 import { useAuth } from '../hooks/useAuth';
-import { RootStackParamList, DebateTopic } from '../types';
+import { fetchTopics } from '../lib/roomDebate';
+import { DebateTopic, RootStackParamList } from '../types';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList, 'MainTabs'>;
 
@@ -24,21 +28,73 @@ const BORDER = '#2a2a2a';
 const TEXT = '#ffffff';
 const TEXT_MUTED = '#888888';
 
-const HOT_TOPIC = FOOTBALL_TOPICS[0];
-const MORE_TOPICS = FOOTBALL_TOPICS.slice(1, 9);
+const PAGE_SIZE = 8;
 
 export default function HomeScreen() {
   const navigation = useNavigation<NavProp>();
   const { profile } = useAuth();
 
-  function goToDebate(topic: DebateTopic) {
-    navigation.navigate('Debate', { topicId: topic.id, topic: topic.title });
+  const [topics, setTopics] = useState<DebateTopic[]>([]);
+  const [loading, setLoading] = useState(true);
+  const allTopicsRef = useRef<DebateTopic[]>([]);
+  const pageRef = useRef(0);
+
+  const loadTopics = useCallback(async () => {
+    setLoading(true);
+    const remote = await fetchTopics(80); // fetch a large batch once
+    if (remote.length > 0) {
+      allTopicsRef.current = remote;
+    } else {
+      allTopicsRef.current = FOOTBALL_TOPICS; // local fallback
+    }
+    pageRef.current = 0;
+    setTopics(allTopicsRef.current.slice(0, PAGE_SIZE));
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    void loadTopics();
+  }, [loadTopics]);
+
+  function handleReshuffle() {
+    const all = allTopicsRef.current;
+    if (all.length === 0) return;
+    const nextPage = (pageRef.current + 1) % Math.ceil(all.length / PAGE_SIZE);
+    pageRef.current = nextPage;
+    const start = nextPage * PAGE_SIZE;
+    setTopics(all.slice(start, start + PAGE_SIZE));
+  }
+
+  function handleSelectTopic(topic: DebateTopic) {
+    Alert.alert(
+      'Choose your opponent',
+      topic.motion,
+      [
+        {
+          text: 'vs AI',
+          onPress: () =>
+            navigation.navigate('AIDebate', {
+              topicMotion: topic.motion,
+              topicId: topic.id,
+            }),
+        },
+        {
+          text: 'vs Player',
+          onPress: () =>
+            navigation.navigate('DebateRoom', {
+              topicMotion: topic.motion,
+              topicId: topic.id,
+            }),
+        },
+        { text: 'Cancel', style: 'cancel' },
+      ],
+    );
   }
 
   const elo = profile?.elo ?? 1200;
   const wins = profile?.wins ?? 0;
   const losses = profile?.losses ?? 0;
-  const currentStreak = profile?.current_streak ?? 0;
+  const streak = profile?.current_streak ?? 0;
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -50,56 +106,77 @@ export default function HomeScreen() {
       >
         {/* ── Header ── */}
         <View style={styles.header}>
-          <Text style={styles.appName}>Verdict</Text>
+          <View style={styles.appNameRow}>
+            <Image
+              source={require('../../assets/logo.png')}
+              style={styles.appLogo}
+              resizeMode="contain"
+            />
+            <Text style={styles.appName}>
+              <Text style={styles.appNameProve}>Prove</Text>
+              <Text style={styles.appNameBall}>Ball</Text>
+            </Text>
+          </View>
+
+          {/* Stats strip */}
           <View style={styles.statsRow}>
-            <View style={styles.eloBadge}>
-              <Text style={styles.eloLabel}>ELO</Text>
-              <Text style={styles.eloValue}>{elo}</Text>
+            <View style={styles.statCell}>
+              <Text style={styles.statLabel}>ELO</Text>
+              <Text style={styles.statValue}>{elo}</Text>
             </View>
-            <View style={styles.record}>
-              <Text style={styles.recordWins}>{wins}W</Text>
-              <Text style={styles.recordSep}> – </Text>
-              <Text style={styles.recordLosses}>{losses}L</Text>
+            <View style={[styles.statCell, styles.statCellBorder]}>
+              <Text style={styles.statLabel}>Record</Text>
+              <Text style={styles.statValue}>{wins}W–{losses}L</Text>
             </View>
-            <View style={styles.streakBadge}>
-              <Text style={styles.streakValue}>
-                {currentStreak > 0 ? `🔥 ${currentStreak}` : 'Bounce back'}
+            <View style={styles.statCell}>
+              <Text style={styles.statLabel}>Streak</Text>
+              <Text style={styles.statValue}>
+                {streak > 0 ? `🔥 ${streak}` : '0'}
               </Text>
             </View>
           </View>
         </View>
 
-        {/* ── Daily Hot Topic ── */}
-        <View style={styles.hotCard}>
-          <View style={styles.hotLabelRow}>
-            <View style={styles.hotDot} />
-            <Text style={styles.hotLabel}>TODAY'S HOT TOPIC</Text>
-          </View>
-          <Text style={styles.hotTitle}>{HOT_TOPIC.title}</Text>
-          <TouchableOpacity
-            style={styles.debateThisBtn}
-            onPress={() => goToDebate(HOT_TOPIC)}
-            activeOpacity={0.85}
-          >
-            <Text style={styles.debateThisText}>Debate This</Text>
+        {/* ── Join a Room ── */}
+        <TouchableOpacity
+          style={styles.joinBtn}
+          onPress={() => navigation.navigate('JoinRoom')}
+          activeOpacity={0.85}
+        >
+          <Text style={styles.joinBtnText}>Join a Room</Text>
+          <Text style={styles.joinBtnSub}>Enter a room code to join a friend</Text>
+        </TouchableOpacity>
+
+        {/* ── Topic list ── */}
+        <View style={styles.sectionRow}>
+          <Text style={styles.sectionHeader}>Pick a topic to debate</Text>
+          <TouchableOpacity onPress={handleReshuffle} activeOpacity={0.7}>
+            <Text style={styles.reshuffleBtn}>Reshuffle ↺</Text>
           </TouchableOpacity>
         </View>
 
-        {/* ── More Topics ── */}
-        <Text style={styles.sectionHeader}>More topics</Text>
-
-        {MORE_TOPICS.map((topic) => (
-          <View key={topic.id} style={styles.topicCard}>
-            <Text style={styles.topicTitle}>{topic.title}</Text>
-            <TouchableOpacity
-              style={styles.debateBtn}
-              onPress={() => goToDebate(topic)}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.debateBtnText}>Debate</Text>
-            </TouchableOpacity>
+        {loading ? (
+          <View style={styles.loadingBox}>
+            <ActivityIndicator size="small" color={GREEN} />
           </View>
-        ))}
+        ) : (
+          topics.map((topic) => (
+            <TouchableOpacity
+              key={topic.id}
+              style={styles.topicCard}
+              onPress={() => handleSelectTopic(topic)}
+              activeOpacity={0.82}
+            >
+              <View style={styles.topicContent}>
+                <Text style={styles.topicMotion}>{topic.motion}</Text>
+                <Text style={styles.topicCategory}>{topic.category}</Text>
+              </View>
+              <View style={styles.debateBtn}>
+                <Text style={styles.debateBtnText}>Debate</Text>
+              </View>
+            </TouchableOpacity>
+          ))
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -117,164 +194,138 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 40,
   },
-
-  // Header
   header: {
     paddingTop: 20,
-    paddingBottom: 24,
+    paddingBottom: 20,
+  },
+  appNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 16,
+  },
+  appLogo: {
+    width: 40,
+    height: 40,
   },
   appName: {
     fontSize: 34,
     fontWeight: '900',
-    color: TEXT,
     letterSpacing: -1,
-    marginBottom: 12,
+  },
+  appNameProve: {
+    color: TEXT,
+  },
+  appNameBall: {
+    color: GREEN,
   },
   statsRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  eloBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: CARD_BG,
-    borderWidth: 1,
-    borderColor: GREEN,
-    borderRadius: 20,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    gap: 6,
-  },
-  eloLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: GREEN,
-    letterSpacing: 1,
-  },
-  eloValue: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: TEXT,
-  },
-  record: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  recordWins: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: GREEN,
-  },
-  recordSep: {
-    fontSize: 16,
-    fontWeight: '400',
-    color: TEXT_MUTED,
-  },
-  recordLosses: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#e74c3c',
-  },
-  streakBadge: {
-    backgroundColor: '#141414',
-    borderWidth: 1,
-    borderColor: BORDER,
-    borderRadius: 20,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  streakValue: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: TEXT,
-  },
-
-  // Hot topic card
-  hotCard: {
     backgroundColor: CARD_BG,
     borderWidth: 1,
     borderColor: GREEN,
     borderRadius: 16,
-    padding: 20,
-    marginBottom: 28,
+    overflow: 'hidden',
   },
-  hotLabelRow: {
-    flexDirection: 'row',
+  statCell: {
+    flex: 1,
+    padding: 14,
     alignItems: 'center',
-    gap: 6,
-    marginBottom: 12,
   },
-  hotDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: GREEN,
+  statCellBorder: {
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: BORDER,
   },
-  hotLabel: {
-    fontSize: 11,
+  statLabel: {
+    fontSize: 10,
     fontWeight: '700',
     color: GREEN,
-    letterSpacing: 1.5,
+    letterSpacing: 1,
+    marginBottom: 4,
   },
-  hotTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: TEXT,
-    lineHeight: 30,
-    marginBottom: 20,
-  },
-  debateThisBtn: {
-    backgroundColor: GREEN,
-    borderRadius: 12,
-    paddingVertical: 16,
-    alignItems: 'center',
-  },
-  debateThisText: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: '#000000',
-    letterSpacing: 0.3,
-  },
-
-  // Section header
-  sectionHeader: {
+  statValue: {
     fontSize: 20,
     fontWeight: '800',
     color: TEXT,
+  },
+  joinBtn: {
+    backgroundColor: GREEN,
+    borderRadius: 14,
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    marginBottom: 24,
+  },
+  joinBtnText: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: '#000',
+    letterSpacing: 0.2,
+    marginBottom: 2,
+  },
+  joinBtnSub: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: '#000000aa',
+  },
+  sectionRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: 12,
+  },
+  sectionHeader: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: TEXT,
     letterSpacing: -0.3,
   },
-
-  // Topic cards
+  reshuffleBtn: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: GREEN,
+  },
+  loadingBox: {
+    paddingVertical: 40,
+    alignItems: 'center',
+  },
   topicCard: {
     backgroundColor: CARD_BG,
     borderWidth: 1,
     borderColor: BORDER,
-    borderRadius: 12,
+    borderRadius: 14,
     padding: 16,
     marginBottom: 10,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
-  topicTitle: {
+  topicContent: {
     flex: 1,
-    fontSize: 15,
-    fontWeight: '600',
+    gap: 4,
+  },
+  topicMotion: {
+    fontSize: 14,
+    fontWeight: '700',
     color: TEXT,
-    lineHeight: 21,
+    lineHeight: 20,
+  },
+  topicCategory: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: TEXT_MUTED,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
   },
   debateBtn: {
-    backgroundColor: 'transparent',
     borderWidth: 1.5,
     borderColor: GREEN,
-    borderRadius: 8,
-    paddingHorizontal: 14,
+    borderRadius: 10,
+    paddingHorizontal: 12,
     paddingVertical: 8,
   },
   debateBtnText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
     color: GREEN,
   },
