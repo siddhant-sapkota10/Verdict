@@ -14,7 +14,12 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import AudioLevelBars from '../components/AudioLevelBars';
 import { useAuth } from '../hooks/useAuth';
-import { getAudioLevel, startRecording, stopRecording } from '../lib/audio';
+import {
+  discardRecording,
+  getAudioLevel,
+  startRecording,
+  stopRecording,
+} from '../lib/audio';
 import { generateAIArgument, judgeAIDebate } from '../lib/claude';
 import { transcribeAudio } from '../lib/deepgram';
 import { AIDifficulty, RootStackParamList } from '../types';
@@ -73,10 +78,17 @@ export default function AIDebateScreen({ route, navigation }: Props) {
   const meterRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const recordStartRef = useRef<number>(0);
   const peakAudioLevelRef = useRef(-60);
+  const isStartingRecordingRef = useRef(false);
+  const isStoppingRecordingRef = useRef(false);
 
   useEffect(() => () => {
     clearTimer();
     clearMeter();
+    const recording = recordingRef.current;
+    recordingRef.current = null;
+    if (recording) {
+      void discardRecording(recording);
+    }
   }, []);
 
   function clearTimer() {
@@ -122,7 +134,12 @@ export default function AIDebateScreen({ route, navigation }: Props) {
   }
 
   async function handleStartRecording() {
+    if (isStartingRecordingRef.current || isStoppingRecordingRef.current || phase === 'recording') {
+      return;
+    }
+    isStartingRecordingRef.current = true;
     const rec = await startRecording();
+    isStartingRecordingRef.current = false;
     if (!rec) {
       Alert.alert('Mic error', 'Could not start recording. Check microphone permissions.');
       return;
@@ -135,7 +152,8 @@ export default function AIDebateScreen({ route, navigation }: Props) {
   }
 
   const handleStopRecording = useCallback(async () => {
-    if (!recordingRef.current) return;
+    if (!recordingRef.current || isStoppingRecordingRef.current) return;
+    isStoppingRecordingRef.current = true;
     const peakAudioLevel = peakAudioLevelRef.current;
     clearTimer();
     clearMeter();
@@ -144,6 +162,7 @@ export default function AIDebateScreen({ route, navigation }: Props) {
     recordingRef.current = null;
 
     if (!uri) {
+      isStoppingRecordingRef.current = false;
       Alert.alert('Recording error', 'Could not save your recording.');
       setPhase('pre_record');
       return;
@@ -160,6 +179,7 @@ export default function AIDebateScreen({ route, navigation }: Props) {
     const userTranscript = transcription.transcript.trim();
 
     if (userTranscript.length < 8) {
+      isStoppingRecordingRef.current = false;
       Alert.alert(
         hadStrongAudio ? 'Transcription failed' : 'We did not catch enough speech',
         hadStrongAudio
@@ -204,6 +224,7 @@ export default function AIDebateScreen({ route, navigation }: Props) {
       aiBest: result.aiBest,
       aiWorst: result.aiWorst,
     });
+    isStoppingRecordingRef.current = false;
   }, [topicMotion, userSide, aiSide, aiDifficulty, navigation]);
 
   function renderContent() {
@@ -297,6 +318,7 @@ export default function AIDebateScreen({ route, navigation }: Props) {
           <TouchableOpacity
             style={styles.recordBtn}
             onPress={handleStartRecording}
+            disabled={isStartingRecordingRef.current || isStoppingRecordingRef.current}
             activeOpacity={0.85}
           >
             <Text style={styles.recordBtnText}>🎙  Start Recording</Text>
@@ -333,6 +355,7 @@ export default function AIDebateScreen({ route, navigation }: Props) {
           <TouchableOpacity
             style={styles.stopBtn}
             onPress={handleStopRecording}
+            disabled={isStoppingRecordingRef.current}
             activeOpacity={0.85}
           >
             <Text style={styles.stopBtnText}>⏹ Stop & Submit</Text>

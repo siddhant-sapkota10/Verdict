@@ -16,7 +16,12 @@ import * as Clipboard from 'expo-clipboard';
 
 import AudioLevelBars from '../components/AudioLevelBars';
 import { useAuth } from '../hooks/useAuth';
-import { startRecording, stopRecording, getAudioLevel } from '../lib/audio';
+import {
+  discardRecording,
+  startRecording,
+  stopRecording,
+  getAudioLevel,
+} from '../lib/audio';
 import { judgeRoomDebate } from '../lib/claude';
 import { transcribeAudio } from '../lib/deepgram';
 import {
@@ -83,6 +88,8 @@ export default function DebateRoomScreen({ route, navigation }: Props) {
   const meterRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const recordStartRef = useRef<number>(0);
   const peakAudioLevelRef = useRef(-60);
+  const isStartingRecordingRef = useRef(false);
+  const isStoppingRecordingRef = useRef(false);
 
   // Track one-time transitions to avoid double-fires
   const coinTossTransitionFiredRef = useRef(false);
@@ -244,11 +251,21 @@ export default function DebateRoomScreen({ route, navigation }: Props) {
   useEffect(() => () => {
     clearTimer();
     clearMeter();
+    const recording = recordingRef.current;
+    recordingRef.current = null;
+    if (recording) {
+      void discardRecording(recording);
+    }
   }, []);
 
   // ── Recording ───────────────────────────────────────────────────────────────
   async function handleStartRecording() {
+    if (isStartingRecordingRef.current || isStoppingRecordingRef.current || isRecording) {
+      return;
+    }
+    isStartingRecordingRef.current = true;
     const rec = await startRecording();
+    isStartingRecordingRef.current = false;
     if (!rec) return;
     recordingRef.current = rec;
     recordStartRef.current = Date.now();
@@ -267,7 +284,8 @@ export default function DebateRoomScreen({ route, navigation }: Props) {
   }
 
   const handleStopRecording = useCallback(async () => {
-    if (!recordingRef.current || !room) return;
+    if (!recordingRef.current || !room || isStoppingRecordingRef.current) return;
+    isStoppingRecordingRef.current = true;
     const roomSnapshot = room;
     const peakAudioLevel = peakAudioLevelRef.current;
     clearTimer();
@@ -279,6 +297,7 @@ export default function DebateRoomScreen({ route, navigation }: Props) {
     recordingRef.current = null;
 
     if (!uri || !mySlot) {
+      isStoppingRecordingRef.current = false;
       Alert.alert('Recording error', 'Could not save your recording.');
       return;
     }
@@ -292,6 +311,7 @@ export default function DebateRoomScreen({ route, navigation }: Props) {
     setIsTranscribing(false);
 
     if (result.transcript.trim().length < 8) {
+      isStoppingRecordingRef.current = false;
       Alert.alert(
         hadStrongAudio ? 'Transcription failed' : 'We did not catch enough speech',
         hadStrongAudio
@@ -322,6 +342,7 @@ export default function DebateRoomScreen({ route, navigation }: Props) {
       judgingFiredRef.current = true;
       void runJudging(roomSnapshot, result.transcript);
     }
+    isStoppingRecordingRef.current = false;
   }, [room, mySlot]);
 
   async function runJudging(currentRoom: DebateRoom, myTranscript: string) {
@@ -527,13 +548,18 @@ export default function DebateRoomScreen({ route, navigation }: Props) {
 
         <TouchableOpacity
           style={styles.recordBtn}
-          onPress={() => {
+          onPress={async () => {
+            if (isStartingRecordingRef.current || isStoppingRecordingRef.current || isRecording) {
+              return;
+            }
             if (speakerNum === 2) {
-              void beginSpeaker2(room.id).then(() => handleStartRecording());
+              await beginSpeaker2(room.id);
+              await handleStartRecording();
             } else {
-              void handleStartRecording();
+              await handleStartRecording();
             }
           }}
+          disabled={isStartingRecordingRef.current || isStoppingRecordingRef.current || isRecording}
           activeOpacity={0.85}
         >
           <Text style={styles.recordBtnText}>🎙  Start Recording</Text>
@@ -582,6 +608,7 @@ export default function DebateRoomScreen({ route, navigation }: Props) {
         <TouchableOpacity
           style={styles.stopBtn}
           onPress={handleStopRecording}
+          disabled={isStoppingRecordingRef.current}
           activeOpacity={0.85}
         >
           <Text style={styles.stopBtnText}>⏹ Stop & Submit</Text>
